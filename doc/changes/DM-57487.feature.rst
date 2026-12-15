@@ -1,0 +1,1 @@
+Indexing a ``Box3d``, ``Matrix3d``, ``RangeSet``, ``UnitVector3d`` or ``Vector3d``, and ``Matrix3d.getRow`` and ``Matrix3d.getColumn``, now accept any integer implementing ``__index__``, such as a numpy integer.

@@ -5,3 +5,7 @@ Fixed the type stubs so that they accept the arguments the bindings accept and d
 * The vectorized ``contains`` methods return ``bool`` when every argument is a scalar and a numpy boolean array otherwise, rather than ``ArrayLike``.
 * ``Box3d.getCenter`` returns ``Vector3d``.
 * numpy scalars are accepted for integer and floating-point arguments.
+
+Fixed ``in`` and ``Matrix3d`` indexing with an argument of an unsupported type, which returned ``NotImplemented`` rather than raising ``TypeError``.
+Before Python 3.14 ``in`` treated the ``NotImplemented`` as true, so for example ``"a" in box`` was ``True``.
+``Matrix3d`` tuple indices no longer truncate floats, so ``m[1.7, 0]`` raises ``TypeError`` rather than returning ``m[1, 0]``.
