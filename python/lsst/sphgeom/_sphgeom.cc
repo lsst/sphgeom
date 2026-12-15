@@ -65,7 +65,7 @@ void defineUtils(py::module&);
 
 namespace {
 
-PYBIND11_MODULE(_sphgeom, mod) {
+PYBIND11_MODULE(_sphgeom, mod, py::mod_gil_not_used()) {
     // Translate IvoaStcsNotImplemented (thrown from C++ STC-S builders)
     // to Python's built-in NotImplementedError so callers see a familiar
     // exception type.
