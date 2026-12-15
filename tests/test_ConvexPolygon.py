@@ -123,6 +123,14 @@ class ConvexPolygonTestCase(unittest.TestCase):
         b = yaml.safe_load(yaml.dump(a))
         self.assertEqual(a, b)
 
+    def test_contains_wrong_type(self):
+        """__contains__ raises for an unsupported type rather than returning
+        NotImplemented, which ``in`` treats as true before Python 3.14.
+        """
+        p = ConvexPolygon([UnitVector3d.Z(), UnitVector3d.X(), UnitVector3d.Y()])
+        with self.assertRaises(TypeError):
+            p.__contains__("a")
+
 
 if __name__ == "__main__":
     unittest.main()

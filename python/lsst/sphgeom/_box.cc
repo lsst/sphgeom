@@ -84,14 +84,11 @@ void defineClass(py::classh<Box, Region> &cls) {
     cls.def("__ne__", (bool (Box::*)(LonLat const &) const) & Box::operator!=,
             py::is_operator());
     cls.def("__contains__",
-            (bool (Box::*)(LonLat const &) const) & Box::contains,
-            py::is_operator());
-    cls.def("__contains__", (bool (Box::*)(Box const &) const) & Box::contains,
-            py::is_operator());
+            (bool (Box::*)(LonLat const &) const) & Box::contains);
+    cls.def("__contains__", (bool (Box::*)(Box const &) const) & Box::contains);
     // Rewrap this base class method since there are overloads in this subclass
     cls.def("__contains__",
-            (bool (Box::*)(UnitVector3d const &) const) & Box::contains,
-            py::is_operator());
+            (bool (Box::*)(UnitVector3d const &) const) & Box::contains);
 
     cls.def("getLon", &Box::getLon);
     cls.def("getLat", &Box::getLat);

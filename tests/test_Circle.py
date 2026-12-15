@@ -175,6 +175,13 @@ class CircleTestCase(unittest.TestCase):
         b = yaml.safe_load(yaml.dump(a))
         self.assertEqual(a, b)
 
+    def test_contains_wrong_type(self):
+        """__contains__ raises for an unsupported type rather than returning
+        NotImplemented, which ``in`` treats as true before Python 3.14.
+        """
+        with self.assertRaises(TypeError):
+            Circle(UnitVector3d.X(), Angle(0.1)).__contains__("a")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -98,6 +98,13 @@ class RangeSetTestCase(unittest.TestCase):
         s = pickle.loads(pickle.dumps(r))
         self.assertEqual(r, s)
 
+    def test_contains_wrong_type(self):
+        """__contains__ raises for an unsupported type rather than returning
+        NotImplemented, which ``in`` treats as true before Python 3.14.
+        """
+        with self.assertRaises(TypeError):
+            RangeSet(1, 5).__contains__(1.5)
+
 
 if __name__ == "__main__":
     unittest.main()

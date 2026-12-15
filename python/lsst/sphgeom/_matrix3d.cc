@@ -69,7 +69,7 @@ void defineClass(py::classh<Matrix3d> &cls) {
             "col"_a);
 
     cls.def("__len__", [](Matrix3d const &self) { return py::int_(3); });
-    cls.def("__getitem__", &getRow, py::is_operator());
+    cls.def("__getitem__", &getRow);
     cls.def("__getitem__",
             [](Matrix3d const &self, py::tuple t) {
                 if (t.size() > 2) {
@@ -82,8 +82,7 @@ void defineClass(py::classh<Matrix3d> &cls) {
                 return py::cast(
                         self(python::convertIndex(3, t[0].cast<py::int_>()),
                              python::convertIndex(3, t[1].cast<py::int_>())));
-            },
-            py::is_operator());
+            });
 
     cls.def("inner", &Matrix3d::inner, "matrix"_a);
     cls.def("getSquaredNorm", &Matrix3d::getSquaredNorm);

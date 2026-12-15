@@ -68,12 +68,10 @@ void defineClass(py::classh<Circle, Region> &cls) {
     cls.def("__eq__", &Circle::operator==, py::is_operator());
     cls.def("__ne__", &Circle::operator!=, py::is_operator());
     cls.def("__contains__",
-            (bool (Circle::*)(Circle const &) const) & Circle::contains,
-            py::is_operator());
+            (bool (Circle::*)(Circle const &) const) & Circle::contains);
     // Rewrap this base class method since there are overloads in this subclass
     cls.def("__contains__",
-            (bool (Circle::*)(UnitVector3d const &) const) & Circle::contains,
-            py::is_operator());
+            (bool (Circle::*)(UnitVector3d const &) const) & Circle::contains);
 
     cls.def("isFull", &Circle::isFull);
     cls.def("getCenter", &Circle::getCenter);

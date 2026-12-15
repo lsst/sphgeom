@@ -155,6 +155,13 @@ class Box3dTestCase(unittest.TestCase):
         b = pickle.loads(pickle.dumps(a))
         self.assertEqual(a, b)
 
+    def test_contains_wrong_type(self):
+        """__contains__ raises for an unsupported type rather than returning
+        NotImplemented, which ``in`` treats as true before Python 3.14.
+        """
+        with self.assertRaises(TypeError):
+            Box3d(Vector3d(1, 0, 0)).__contains__("a")
+
 
 if __name__ == "__main__":
     unittest.main()
