@@ -75,7 +75,7 @@ void defineClass(py::classh<Box3d> &cls) {
     cls.def("__contains__",
             (bool (Box3d::*)(Box3d const &) const) & Box3d::contains);
     cls.def("__len__", [](Box3d const &self) { return py::int_(3); });
-    cls.def("__getitem__", [](Box3d const &self, py::int_ row) {
+    cls.def("__getitem__", [](Box3d const &self, ptrdiff_t row) {
         return self(static_cast<int>(python::convertIndex(3, row)));
     });
 

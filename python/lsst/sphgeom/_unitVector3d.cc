@@ -98,7 +98,7 @@ void defineClass(py::classh<UnitVector3d> &cls) {
     cls.def("rotatedAround", &UnitVector3d::rotatedAround, "axis"_a, "angle"_a);
 
     cls.def("__len__", [](UnitVector3d const &self) { return py::int_(3); });
-    cls.def("__getitem__", [](UnitVector3d const &self, py::int_ i) {
+    cls.def("__getitem__", [](UnitVector3d const &self, ptrdiff_t i) {
         return self(python::convertIndex(3, i));
     });
 

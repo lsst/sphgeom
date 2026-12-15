@@ -40,8 +40,19 @@ namespace lsst {
 namespace sphgeom {
 
 namespace {
-Vector3d getRow(Matrix3d const &self, py::int_ row) {
+Vector3d getRow(Matrix3d const &self, ptrdiff_t row) {
     return self.getRow(static_cast<int>(python::convertIndex(3, row)));
+}
+
+// Convert an element of an index tuple to an integer as Python sequences do,
+// accepting any object that implements __index__ and raising TypeError for
+// anything else.
+py::int_ toIndex(py::handle item) {
+    PyObject *index = PyNumber_Index(item.ptr());
+    if (index == nullptr) {
+        throw py::error_already_set();
+    }
+    return py::reinterpret_steal<py::int_>(index);
 }
 }
 
@@ -62,7 +73,7 @@ void defineClass(py::classh<Matrix3d> &cls) {
     // Add bounds checking to getRow and getColumn
     cls.def("getRow", &getRow, "row"_a);
     cls.def("getColumn",
-            [](Matrix3d const &self, py::int_ col) {
+            [](Matrix3d const &self, ptrdiff_t col) {
                 return self.getColumn(
                         static_cast<int>(python::convertIndex(3, col)));
             },
@@ -77,11 +88,11 @@ void defineClass(py::classh<Matrix3d> &cls) {
                 } else if (t.size() == 0) {
                     return py::cast(self);
                 } else if (t.size() == 1) {
-                    return py::cast(getRow(self, t[0].cast<py::int_>()));
+                    return py::cast(self.getRow(static_cast<int>(
+                            python::convertIndex(3, toIndex(t[0])))));
                 }
-                return py::cast(
-                        self(python::convertIndex(3, t[0].cast<py::int_>()),
-                             python::convertIndex(3, t[1].cast<py::int_>())));
+                return py::cast(self(python::convertIndex(3, toIndex(t[0])),
+                                     python::convertIndex(3, toIndex(t[1]))));
             });
 
     cls.def("inner", &Matrix3d::inner, "matrix"_a);

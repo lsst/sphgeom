@@ -133,6 +133,11 @@ class Matrix3dTestCase(unittest.TestCase):
             m["a"]
         with self.assertRaises(TypeError):
             m[None]
+        # Python sequences do not truncate floats used as indices.
+        with self.assertRaises(TypeError):
+            m[1.7, 0]
+        with self.assertRaises(TypeError):
+            m[(1.9,)]
 
 
 if __name__ == "__main__":

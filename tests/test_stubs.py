@@ -52,6 +52,7 @@ from lsst.sphgeom import (
     HtmPixelization,
     Interval1d,
     LonLat,
+    Matrix3d,
     NormalizedAngle,
     NormalizedAngleInterval,
     RangeSet,
@@ -180,6 +181,18 @@ class NumericArgumentTestCase(unittest.TestCase):
         self.assertEqual(Interval1d(np.float32(1.0), np.float32(2.0)).getSize(), 1.0)
         scaled = assert_type(Vector3d(1.0, 0.0, 0.0) * np.float32(2.0), Vector3d)
         self.assertEqual(scaled.x(), 2.0)
+
+    def test_indices(self) -> None:
+        i = np.int64(1)
+        matrix = Matrix3d(1, 2, 3, 4, 5, 6, 7, 8, 9)
+        self.assertEqual(assert_type(matrix[i], Vector3d), Vector3d(4, 5, 6))
+        self.assertEqual(matrix[i, np.int32(2)], 6.0)
+        self.assertEqual(assert_type(matrix.getRow(i), Vector3d), Vector3d(4, 5, 6))
+        self.assertEqual(assert_type(matrix.getColumn(i), Vector3d), Vector3d(2, 5, 8))
+        self.assertEqual(assert_type(Vector3d(1, 2, 3)[i], float), 2.0)
+        self.assertEqual(assert_type(UnitVector3d.Y()[i], float), 1.0)
+        self.assertEqual(assert_type(Box3d(Vector3d(1, 2, 3))[i], Interval1d), Interval1d(2.0))
+        self.assertEqual(assert_type(RangeSet([(1, 3), (5, 7)])[i], tuple[int, int]), (5, 7))
 
 
 if __name__ == "__main__":

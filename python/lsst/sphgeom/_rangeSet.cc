@@ -137,7 +137,7 @@ void defineClass(py::classh<RangeSet> &cls) {
     cls.def("__ixor__", &RangeSet::operator^=);
 
     cls.def("__len__", &RangeSet::size);
-    cls.def("__getitem__", [](RangeSet const &self, py::int_ i) {
+    cls.def("__getitem__", [](RangeSet const &self, ptrdiff_t i) {
         auto j = python::convertIndex(static_cast<ptrdiff_t>(self.size()), i);
         return py::cast(self.begin()[j]);
     });
