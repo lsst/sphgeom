@@ -1,0 +1,7 @@
+Fixed the type stubs so that they accept the arguments the bindings accept and declare the types the bindings return:
+
+* ``NormalizedAngle`` is accepted wherever an ``Angle`` is, matching its implicit conversion at runtime.
+  The new ``AnyAngle`` type alias names the pair, as ``AnyVector3d`` does for vectors.
+* The vectorized ``contains`` methods return ``bool`` when every argument is a scalar and a numpy boolean array otherwise, rather than ``ArrayLike``.
+* ``Box3d.getCenter`` returns ``Vector3d``.
+* numpy scalars are accepted for integer and floating-point arguments.
