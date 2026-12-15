@@ -12,3 +12,5 @@ jobs:
     with:
       # https://github.com/python/mypy/issues/17002
       mypy_package: mypy!=1.9.0
+      # test_stubs.py checks the stubs against usage of the bindings.
+      folders: python tests/test_stubs.py
