@@ -153,5 +153,14 @@ class VectorizedContainsTestCase(unittest.TestCase):
         self.assertIs(assert_type(region.contains(1.0, 0.0, 0.0), bool), True)
 
 
+class ReturnTypeTestCase(unittest.TestCase):
+    """Return types are the concrete types the bindings return."""
+
+    def test_box3d_center(self) -> None:
+        center = assert_type(Box3d(Vector3d(2.0, 0.0, 0.0), 1.0, 1.0, 1.0).getCenter(), Vector3d)
+        self.assertIsInstance(center, Vector3d)
+        self.assertAlmostEqual(center.normalize(), 2.0)
+
+
 if __name__ == "__main__":
     unittest.main()
