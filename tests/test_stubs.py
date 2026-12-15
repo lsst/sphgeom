@@ -36,16 +36,23 @@ return.
 import sys
 import unittest
 
+import numpy as np
+import numpy.typing as npt
+
 from lsst.sphgeom import (
     Angle,
     AngleInterval,
     Box,
+    Box3d,
     Circle,
+    ConvexPolygon,
     Ellipse,
     LonLat,
     NormalizedAngle,
     NormalizedAngleInterval,
+    Region,
     UnitVector3d,
+    Vector3d,
 )
 
 if sys.version_info >= (3, 11):
@@ -89,3 +96,62 @@ class AnyAngleTestCase(unittest.TestCase):
         self.assertAlmostEqual(Box(LonLat(self.center)).dilatedBy(na).getHeight().asDegrees(), 20.0)
         rotated = self.center.rotatedAround(UnitVector3d.Z(), na)
         self.assertAlmostEqual(LonLat(rotated).getLon().asDegrees(), 10.0)
+
+
+class VectorizedContainsTestCase(unittest.TestCase):
+    """The vectorized contains methods return a bool or a bool array."""
+
+    def setUp(self) -> None:
+        self.lon = np.radians([5.0, 50.0])
+        self.lat = np.radians([5.0, 5.0])
+        self.x = np.array([1.0, 0.0])
+        self.y = np.array([0.0, 1.0])
+        self.z = np.array([0.0, 0.0])
+
+    def test_box(self) -> None:
+        box = Box.fromDegrees(0.0, 0.0, 10.0, 10.0)
+        inside = assert_type(box.contains(self.lon, self.lat), npt.NDArray[np.bool_])
+        self.assertEqual(inside.tolist(), [True, False])
+        self.assertIs(assert_type(box.contains(0.1, 0.1), bool), True)
+        self.assertIs(assert_type(box.contains(np.float32(0.1), np.float64(0.1)), bool), True)
+        inside = assert_type(box.contains(self.lon, 0.1), npt.NDArray[np.bool_])
+        self.assertEqual(inside.tolist(), [True, False])
+        inside = assert_type(box.contains(self.x, self.y, self.z), npt.NDArray[np.bool_])
+        self.assertEqual(inside.tolist(), [True, False])
+        self.assertIs(assert_type(box.contains(1.0, 0.0, 0.0), bool), True)
+
+    def test_box3d(self) -> None:
+        box = Box3d(Vector3d(1.0, 0.0, 0.0), 0.5, 0.5, 0.5)
+        inside = assert_type(box.contains(self.x, self.y, self.z), npt.NDArray[np.bool_])
+        self.assertEqual(inside.tolist(), [True, False])
+        self.assertIs(assert_type(box.contains(1.0, 0.0, 0.0), bool), True)
+
+    def test_circle(self) -> None:
+        circle = Circle(UnitVector3d.X(), Angle.fromDegrees(10.0))
+        inside = assert_type(circle.contains(self.lon, self.lat), npt.NDArray[np.bool_])
+        self.assertEqual(inside.tolist(), [True, False])
+        self.assertIs(assert_type(circle.contains(0.0, 0.0), bool), True)
+        inside = assert_type(circle.contains(self.x, self.y, self.z), npt.NDArray[np.bool_])
+        self.assertEqual(inside.tolist(), [True, False])
+        self.assertIs(assert_type(circle.contains(1.0, 0.0, 0.0), bool), True)
+
+    def test_convex_polygon(self) -> None:
+        polygon = ConvexPolygon(
+            [UnitVector3d(LonLat.fromDegrees(lon, lat)) for lon, lat in ((0, 0), (10, 0), (10, 10), (0, 10))]
+        )
+        inside = assert_type(polygon.contains(self.lon, self.lat), npt.NDArray[np.bool_])
+        self.assertEqual(inside.tolist(), [True, False])
+        self.assertIs(assert_type(polygon.contains(0.1, 0.1), bool), True)
+
+    def test_region(self) -> None:
+        region: Region = Circle(UnitVector3d.X(), Angle.fromDegrees(10.0))
+        inside = assert_type(region.contains(self.lon, self.lat), npt.NDArray[np.bool_])
+        self.assertEqual(inside.tolist(), [True, False])
+        self.assertIs(assert_type(region.contains(0.0, 0.0), bool), True)
+        inside = assert_type(region.contains(self.x, self.y, self.z), npt.NDArray[np.bool_])
+        self.assertEqual(inside.tolist(), [True, False])
+        self.assertIs(assert_type(region.contains(1.0, 0.0, 0.0), bool), True)
+
+
+if __name__ == "__main__":
+    unittest.main()

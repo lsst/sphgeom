@@ -42,6 +42,12 @@ AnyVector3d: TypeAlias = Vector3d | UnitVector3d
 # NormalizedAngle is implicitly convertible to Angle.
 AnyAngle: TypeAlias = Angle | NormalizedAngle
 
+# The vectorized contains methods return a scalar when every argument is a
+# scalar and an array otherwise.  numpy scalars are also ArrayLike, so mypy
+# reports the scalar overloads as overlapping the array overloads that
+# follow them; the scalar overloads come first and so take precedence.
+_FloatScalar: TypeAlias = float | numpy.floating[typing.Any] | numpy.integer[typing.Any]
+
 # _relationship.cc
 CONTAINS: int
 DISJOINT: int
@@ -213,18 +219,22 @@ class Box(Region):
     @overload
     def contains(self, unitVector: UnitVector3d) -> bool: ...
     @overload
+    def contains(self, x: _FloatScalar, y: _FloatScalar, z: _FloatScalar) -> bool: ...  # type: ignore[overload-overlap]
+    @overload
     def contains(
         self,
         x: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
         y: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
         z: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
-    ) -> typing.Annotated[numpy.typing.ArrayLike, numpy.bool_]: ...
+    ) -> numpy.typing.NDArray[numpy.bool_]: ...
+    @overload
+    def contains(self, lon: _FloatScalar, lat: _FloatScalar) -> bool: ...  # type: ignore[overload-overlap]
     @overload
     def contains(
         self,
         lon: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
         lat: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
-    ) -> typing.Annotated[numpy.typing.ArrayLike, numpy.bool_]: ...
+    ) -> numpy.typing.NDArray[numpy.bool_]: ...
     @overload
     def contains(self, lon_lat: LonLat) -> bool: ...
     @overload
@@ -327,12 +337,14 @@ class Box3d:
     @overload
     def contains(self, box3d: Box3d) -> bool: ...
     @overload
+    def contains(self, x: _FloatScalar, y: _FloatScalar, z: _FloatScalar) -> bool: ...  # type: ignore[overload-overlap]
+    @overload
     def contains(
         self,
         x: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
         y: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
         z: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
-    ) -> typing.Annotated[numpy.typing.ArrayLike, numpy.bool_]: ...
+    ) -> numpy.typing.NDArray[numpy.bool_]: ...
     @overload
     def isDisjointFrom(self, v3d: AnyVector3d) -> bool: ...
     @overload
@@ -434,18 +446,22 @@ class Circle(Region):
     @overload
     def contains(self, unitVector: UnitVector3d) -> bool: ...
     @overload
+    def contains(self, x: _FloatScalar, y: _FloatScalar, z: _FloatScalar) -> bool: ...  # type: ignore[overload-overlap]
+    @overload
     def contains(
         self,
         x: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
         y: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
         z: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
-    ) -> typing.Annotated[numpy.typing.ArrayLike, numpy.bool_]: ...
+    ) -> numpy.typing.NDArray[numpy.bool_]: ...
+    @overload
+    def contains(self, lon: _FloatScalar, lat: _FloatScalar) -> bool: ...  # type: ignore[overload-overlap]
     @overload
     def contains(
         self,
         lon: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
         lat: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
-    ) -> typing.Annotated[numpy.typing.ArrayLike, numpy.bool_]: ...
+    ) -> numpy.typing.NDArray[numpy.bool_]: ...
     @overload
     def contains(self, region: Region) -> bool: ...
     @overload
@@ -505,18 +521,22 @@ class ConvexPolygon(Region):
     @overload
     def contains(self, unitVector: UnitVector3d) -> bool: ...
     @overload
+    def contains(self, x: _FloatScalar, y: _FloatScalar, z: _FloatScalar) -> bool: ...  # type: ignore[overload-overlap]
+    @overload
     def contains(
         self,
         x: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
         y: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
         z: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
-    ) -> typing.Annotated[numpy.typing.ArrayLike, numpy.bool_]: ...
+    ) -> numpy.typing.NDArray[numpy.bool_]: ...
+    @overload
+    def contains(self, lon: _FloatScalar, lat: _FloatScalar) -> bool: ...  # type: ignore[overload-overlap]
     @overload
     def contains(
         self,
         lon: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
         lat: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
-    ) -> typing.Annotated[numpy.typing.ArrayLike, numpy.bool_]: ...
+    ) -> numpy.typing.NDArray[numpy.bool_]: ...
     @overload
     def contains(self, region: Region) -> bool: ...
     def isDisjointFrom(self, region: Region) -> bool: ...
@@ -966,18 +986,22 @@ class Region:
     @overload
     def contains(self, unitVector: UnitVector3d) -> bool: ...
     @overload
+    def contains(self, x: _FloatScalar, y: _FloatScalar, z: _FloatScalar) -> bool: ...  # type: ignore[overload-overlap]
+    @overload
     def contains(
         self,
         x: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
         y: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
         z: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
-    ) -> typing.Annotated[numpy.typing.ArrayLike, numpy.bool_]: ...
+    ) -> numpy.typing.NDArray[numpy.bool_]: ...
+    @overload
+    def contains(self, lon: _FloatScalar, lat: _FloatScalar) -> bool: ...  # type: ignore[overload-overlap]
     @overload
     def contains(
         self,
         lon: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
         lat: typing.Annotated[numpy.typing.ArrayLike, numpy.float64],
-    ) -> typing.Annotated[numpy.typing.ArrayLike, numpy.bool_]: ...
+    ) -> numpy.typing.NDArray[numpy.bool_]: ...
     @overload
     def contains(self, region: Region) -> bool: ...
     def __contains__(self, uv3d: UnitVector3d) -> bool: ...
