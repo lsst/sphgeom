@@ -34,8 +34,8 @@ return.
 """
 
 import math
-import sys
 import unittest
+from typing import assert_type
 
 import numpy as np
 import numpy.typing as npt
@@ -61,14 +61,6 @@ from lsst.sphgeom import (
     mortonIndex,
     mortonIndexInverse,
 )
-
-if sys.version_info >= (3, 11):
-    from typing import assert_type
-else:
-
-    def assert_type(val, typ, /):
-        """Return the value unchanged, as `typing.assert_type` does."""
-        return val
 
 
 class AnyAngleTestCase(unittest.TestCase):
