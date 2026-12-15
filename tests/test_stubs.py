@@ -33,6 +33,7 @@ the type mypy infers and ``assertIsInstance`` checks the type the bindings
 return.
 """
 
+import math
 import sys
 import unittest
 
@@ -44,15 +45,21 @@ from lsst.sphgeom import (
     AngleInterval,
     Box,
     Box3d,
+    Chunker,
     Circle,
     ConvexPolygon,
     Ellipse,
+    HtmPixelization,
+    Interval1d,
     LonLat,
     NormalizedAngle,
     NormalizedAngleInterval,
+    RangeSet,
     Region,
     UnitVector3d,
     Vector3d,
+    mortonIndex,
+    mortonIndexInverse,
 )
 
 if sys.version_info >= (3, 11):
@@ -160,6 +167,27 @@ class ReturnTypeTestCase(unittest.TestCase):
         center = assert_type(Box3d(Vector3d(2.0, 0.0, 0.0), 1.0, 1.0, 1.0).getCenter(), Vector3d)
         self.assertIsInstance(center, Vector3d)
         self.assertAlmostEqual(center.normalize(), 2.0)
+
+
+class NumericArgumentTestCase(unittest.TestCase):
+    """numpy scalars are accepted for integer and floating-point arguments."""
+
+    def test_integers(self) -> None:
+        pixelization = HtmPixelization(np.int64(3))
+        self.assertEqual(pixelization.getLevel(), 3)
+        index = np.uint64(pixelization.universe()[0][0])
+        self.assertIsInstance(pixelization.pixel(index), ConvexPolygon)
+        self.assertEqual(HtmPixelization.level(index), 3)
+        self.assertTrue(RangeSet(np.int64(1), np.int64(5)).contains(np.int32(2)))
+        self.assertEqual(Chunker(np.int64(85), np.int64(12)).numStripes, 85)
+        self.assertEqual(mortonIndexInverse(mortonIndex(np.uint32(1), np.uint32(2))), (1, 2))
+
+    def test_floats(self) -> None:
+        self.assertAlmostEqual(Angle.fromDegrees(np.float32(90.0)).asRadians(), math.pi / 2, places=6)
+        self.assertAlmostEqual(LonLat.fromDegrees(np.float32(10.0), np.int64(5)).getLat().asDegrees(), 5.0)
+        self.assertEqual(Interval1d(np.float32(1.0), np.float32(2.0)).getSize(), 1.0)
+        scaled = assert_type(Vector3d(1.0, 0.0, 0.0) * np.float32(2.0), Vector3d)
+        self.assertEqual(scaled.x(), 2.0)
 
 
 if __name__ == "__main__":
