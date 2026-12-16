@@ -73,6 +73,9 @@ write_to = "python/lsst/sphgeom/version.py"
 
 [tool.pytest.ini_options]
 addopts = "--import-mode=importlib"  # Recommended as best practice
+markers = [
+    "thread_unsafe: run the test in a single thread when using pytest-run-parallel",
+]
 
 [tool.pydocstyle]
 convention = "numpy"

@@ -37,6 +37,12 @@ jobs:
       - name: Run tests
         run: pytest -r a -v
 
+      - name: Run tests in parallel threads
+        if: endsWith(matrix.python-version, 't')
+        run: |
+          uv pip install --system pytest-run-parallel
+          pytest -r a --parallel-threads=4
+
   pypi_sdist_build:
     runs-on: ubuntu-latest
     needs: [build_and_test]
