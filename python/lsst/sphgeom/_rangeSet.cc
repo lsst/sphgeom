@@ -137,7 +137,7 @@ void defineClass(py::classh<RangeSet> &cls) {
     cls.def("__ixor__", &RangeSet::operator^=);
 
     cls.def("__len__", &RangeSet::size);
-    cls.def("__getitem__", [](RangeSet const &self, py::int_ i) {
+    cls.def("__getitem__", [](RangeSet const &self, ptrdiff_t i) {
         auto j = python::convertIndex(static_cast<ptrdiff_t>(self.size()), i);
         return py::cast(self.begin()[j]);
     });
@@ -164,13 +164,13 @@ void defineClass(py::classh<RangeSet> &cls) {
             "rangeSet"_a);
     cls.def("__contains__",
             (bool (RangeSet::*)(uint64_t) const) & RangeSet::contains,
-            "integer"_a, py::is_operator());
+            "integer"_a);
     cls.def("__contains__",
             (bool (RangeSet::*)(uint64_t, uint64_t) const) & RangeSet::contains,
-            "first"_a, "last"_a, py::is_operator());
+            "first"_a, "last"_a);
     cls.def("__contains__",
             (bool (RangeSet::*)(RangeSet const &) const) & RangeSet::contains,
-            "rangeSet"_a, py::is_operator());
+            "rangeSet"_a);
 
     cls.def("isWithin",
             (bool (RangeSet::*)(uint64_t) const) & RangeSet::isWithin,

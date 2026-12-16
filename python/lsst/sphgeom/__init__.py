@@ -42,3 +42,4 @@ from .version import *
 PixelizationABC.register(Pixelization)
 
 AnyVector3d: TypeAlias = Vector3d | UnitVector3d
+AnyAngle: TypeAlias = Angle | NormalizedAngle

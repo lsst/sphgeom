@@ -40,6 +40,7 @@ jobs:
         run: |
           cmake \
             -DSPHGEOM_ENABLE_COVERAGE=ON \
+            -DPython_EXECUTABLE="$(command -v python)" \
             -DCMAKE_INSTALL_PREFIX=${{github.workspace}}/build/install \
             -B ${{github.workspace}}/build
 

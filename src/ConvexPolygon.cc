@@ -67,9 +67,9 @@ std::vector<UnitVector3d>::iterator findPlane(
     if (points.empty()) {
         throw std::invalid_argument(NOT_ENOUGH_POINTS);
     }
-    // Starting with the first point v0, find a distinct second point v1.
+    // Starting with the first point v0, find a distinct second point and
+    // store it in points[1].
     UnitVector3d & v0 = points[0];
-    UnitVector3d & v1 = points[1];
     std::vector<UnitVector3d>::iterator const end = points.end();
     std::vector<UnitVector3d>::iterator v = points.begin() + 1;
     for (; v != end; ++v) {
@@ -83,7 +83,7 @@ std::vector<UnitVector3d>::iterator findPlane(
     if (v == end) {
         throw std::invalid_argument(NOT_ENOUGH_POINTS);
     }
-    v1 = *v;
+    points[1] = *v;
     return ++v;
 }
 
@@ -153,10 +153,12 @@ std::vector<UnitVector3d>::iterator findTriangle(
 
 void computeHull(std::vector<UnitVector3d> & points) {
     typedef std::vector<UnitVector3d>::iterator VertexIterator;
+    // Start with a triangular hull. findTriangle throws unless points
+    // contains at least 3 entries.
+    VertexIterator v = findTriangle(points);
     VertexIterator hullEnd = points.begin() + 3;
     VertexIterator const end = points.end();
-    // Start with a triangular hull.
-    for (VertexIterator v = findTriangle(points); v != end; ++v) {
+    for (; v != end; ++v) {
         // Compute the hull of the current hull and v.
         //
         // Notice that if v is in the current hull, v can be ignored. If

@@ -27,6 +27,8 @@
 
 import unittest
 
+import pytest
+
 from lsst.sphgeom import (
     CONTAINS,
     Angle,
@@ -39,6 +41,10 @@ from lsst.sphgeom import (
     UnionRegion,
     UnitVector3d,
 )
+
+# pytest-run-parallel runs each test on one TestCase instance from several
+# threads, and subTest keeps its state on that instance.
+_SUBTEST_IS_THREAD_UNSAFE = pytest.mark.thread_unsafe(reason="subTest keeps state on the TestCase instance")
 
 
 class RegionTestCase(unittest.TestCase):
@@ -66,6 +72,7 @@ class RegionTestCase(unittest.TestCase):
         self.assertTrue(outer.contains(inner))
         self.assertFalse(inner.contains(outer))
 
+    @_SUBTEST_IS_THREAD_UNSAFE
     def test_contains_region_all_types(self):
         """Every region type accepts a Region argument.
 
@@ -77,6 +84,7 @@ class RegionTestCase(unittest.TestCase):
                 with self.subTest(region=type(region).__name__, other=type(other).__name__):
                     self.assertIsInstance(region.contains(other), bool)
 
+    @_SUBTEST_IS_THREAD_UNSAFE
     def test_contains_region_agrees_with_relate(self):
         """``contains`` is defined in terms of ``relate``, and so is equally
         conservative: a false result only means containment could not be

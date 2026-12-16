@@ -71,13 +71,11 @@ void defineClass(py::classh<Box3d> &cls) {
             (bool (Box3d::*)(Vector3d const &) const) & Box3d::operator!=,
             py::is_operator());
     cls.def("__contains__",
-            (bool (Box3d::*)(Vector3d const &) const) & Box3d::contains,
-            py::is_operator());
+            (bool (Box3d::*)(Vector3d const &) const) & Box3d::contains);
     cls.def("__contains__",
-            (bool (Box3d::*)(Box3d const &) const) & Box3d::contains,
-            py::is_operator());
+            (bool (Box3d::*)(Box3d const &) const) & Box3d::contains);
     cls.def("__len__", [](Box3d const &self) { return py::int_(3); });
-    cls.def("__getitem__", [](Box3d const &self, py::int_ row) {
+    cls.def("__getitem__", [](Box3d const &self, ptrdiff_t row) {
         return self(static_cast<int>(python::convertIndex(3, row)));
     });
 

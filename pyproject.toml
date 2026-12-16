@@ -3,7 +3,7 @@ requires = [
     "setuptools",
     "lsst-versions >= 1.3.0",
     "wheel",
-    "pybind11 >= 2.5.0",
+    "pybind11 >= 2.13",
     "numpy >= 1.18",
 ]
 build-backend = "setuptools.build_meta"
@@ -11,7 +11,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "lsst-sphgeom"
 description = "A spherical geometry library."
-requires-python = ">=3.10.0"
+requires-python = ">=3.11.0"
 license = "BSD-3-Clause OR GPL-3.0-or-later"
 license-files = ["COPYRIGHT", "LICENSE", "bsd_license.txt", "gpl-v3.0.txt"]
 readme = "README.md"
@@ -23,17 +23,18 @@ classifiers = [
     "Operating System :: POSIX :: Linux",
     "Operating System :: MacOS :: MacOS X",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: Free Threading :: 2 - Beta",
     "Topic :: Scientific/Engineering :: Astronomy",
 ]
 keywords = ["lsst"]
 dependencies = [
    "numpy >=2",
-   "hpgeom >=0.8.0"
+   "hpgeom >=1.8.0"
 ]
 dynamic = ["version"]
 
@@ -60,7 +61,7 @@ version = { attr = "lsst_versions.get_lsst_version" }
 
 [tool.black]
 line-length = 110
-target-version = ["py310"]
+target-version = ["py311"]
 
 [tool.isort]
 profile = "black"
@@ -72,6 +73,9 @@ write_to = "python/lsst/sphgeom/version.py"
 
 [tool.pytest.ini_options]
 addopts = "--import-mode=importlib"  # Recommended as best practice
+markers = [
+    "thread_unsafe: run the test in a single thread when using pytest-run-parallel",
+]
 
 [tool.pydocstyle]
 convention = "numpy"
@@ -95,7 +99,7 @@ exclude_lines = [
 
 [tool.ruff]
 line-length = 110
-target-version = "py310"
+target-version = "py311"
 exclude = [
     "__init__.py",
 ]

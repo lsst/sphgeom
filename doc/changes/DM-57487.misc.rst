@@ -1,0 +1,3 @@
+Added Python 3.15 and free-threaded Python 3.14t and 3.15t to the tested versions and the published wheels.
+The extension module declares that it does not need the GIL, and ``hpgeom`` 1.8.0 or later, which is now required, does the same, so importing ``lsst.sphgeom`` leaves the GIL disabled.
+Objects must not be modified while other threads use them; see the README for details.

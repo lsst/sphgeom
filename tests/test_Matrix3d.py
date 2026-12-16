@@ -124,6 +124,21 @@ class Matrix3dTestCase(unittest.TestCase):
         n = pickle.loads(pickle.dumps(m))
         self.assertEqual(m, n)
 
+    def test_getitem_wrong_type(self):
+        """Indexing with an unsupported type raises rather than returning
+        NotImplemented.
+        """
+        m = Matrix3d(1, 2, 3, 4, 5, 6, 7, 8, 9)
+        with self.assertRaises(TypeError):
+            m["a"]
+        with self.assertRaises(TypeError):
+            m[None]
+        # Python sequences do not truncate floats used as indices.
+        with self.assertRaises(TypeError):
+            m[1.7, 0]
+        with self.assertRaises(TypeError):
+            m[(1.9,)]
+
 
 if __name__ == "__main__":
     unittest.main()

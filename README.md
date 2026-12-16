@@ -79,6 +79,23 @@ properly for the distribution.  The main purpose for now is to allow
 other packages to pip install from the GitHub URL in their CI systems
 where sphgeom is a dependency.
 
+Free-threaded Python
+--------------------
+
+The Python bindings support free-threaded Python (3.14t and later), and importing them leaves the global interpreter lock (GIL) disabled.
+Objects can be shared between threads as long as no thread modifies an object while other threads are using it.
+The bindings do not lock objects, so modifying an object that another thread is reading or modifying is a data race that can give wrong results or crash the interpreter.
+
+The following modify an object in place:
+
+  - *dilateBy*, *erodeBy*, *expandTo* and *clipTo* on *Box*, *Box3d*, *Circle*, *AngleInterval*, *NormalizedAngleInterval* and *Interval1d*, and *complement* on *Circle* and *Ellipse*;
+  - the methods of *RangeSet* that change it, such as *insert*, *erase*, *fill*, *clear*, *complement*, *simplify* and *scale*, and its in-place operators (`|=`, `&=`, `-=`, `^=`);
+  - the in-place arithmetic operators (`+=`, `-=`, `*=`, `/=`) of *Angle* and *Vector3d*, and *Vector3d.normalize*.
+
+The past-tense forms (*dilatedBy*, *expandedTo*, *complemented*, *simplified*, *scaled* and so on) and the ordinary operators return new objects and leave the original unchanged.
+Use them, or modify a copy, when other threads might be using the original.
+If threads must share an object that changes, protect it with a lock such as `threading.Lock`.
+
 See Also
 --------
 
