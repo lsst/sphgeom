@@ -44,7 +44,7 @@
 namespace lsst {
 namespace sphgeom {
 
-/// `Q3cPixelization` provides [Q3C indexing](\ref q3c-original) of points
+/// `Q3cPixelization` provides @sphinxref{lsst.sphgeom-q3c-original,Q3C indexing} of points
 /// and regions.
 ///
 /// Instances of this class are immutable and very cheap to copy.

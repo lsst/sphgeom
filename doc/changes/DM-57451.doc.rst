@@ -1,0 +1,1 @@
+The HTM and Q3C indexing documentation is now part of the Sphinx documentation of ``lsst.sphgeom``, rather than Doxygen pages.

@@ -44,7 +44,7 @@
 namespace lsst {
 namespace sphgeom {
 
-/// `HtmPixelization` provides [HTM indexing](\ref htm-overview) of points
+/// `HtmPixelization` provides @sphinxref{lsst.sphgeom-htm,HTM indexing} of points
 /// and regions.
 ///
 /// Instances of this class are immutable and very cheap to copy.
