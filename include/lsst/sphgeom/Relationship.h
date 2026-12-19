@@ -42,19 +42,19 @@ namespace sphgeom {
 using Relationship = std::bitset<3>;
 
 /// A is disjoint from B  ⇔  A ⋂ B = ∅
-static constexpr Relationship DISJOINT(1);
+static constexpr Relationship DISJOINT = Relationship(1);
 
 /// A intersects B  ⇔  A ⋂ B ≠ ∅
 ///
 /// This is the complement of DISJOINT, hence no explicit
 /// bit is reserved for this relationship.
-static constexpr Relationship INTERSECTS(0);
+static constexpr Relationship INTERSECTS = Relationship(0);
 
 /// A contains B  ⇔  A ⋂ B = B
-static constexpr Relationship CONTAINS(2);
+static constexpr Relationship CONTAINS = Relationship(2);
 
 /// A is within B  ⇔  A ⋂ B = A
-static constexpr Relationship WITHIN(4);
+static constexpr Relationship WITHIN = Relationship(4);
 
 /// Given the relationship between two sets A and B (i.e. the output of
 /// `A.relate(B)`), `invert` returns the relationship between B and A

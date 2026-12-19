@@ -46,6 +46,19 @@
 namespace lsst {
 namespace sphgeom {
 
+namespace detail {
+
+// The begin and end iterators of a constant Container. Substitution fails if
+// Container doesn't have them, which hides the RangeSet constructor taking a
+// container via SFINAE.
+template <typename Container>
+using ConstIterator = decltype(std::begin(std::declval<typename std::add_const<Container>::type>()));
+
+template <typename Container>
+using ConstEndIterator = decltype(std::end(std::declval<typename std::add_const<Container>::type>()));
+
+} // namespace detail
+
 /// A `RangeSet` is a set of unsigned 64 bit integers.
 ///
 /// Internally, elements in the set are tracked using a sorted vector of
@@ -255,16 +268,12 @@ public:
         typename = typename std::enable_if<
             std::is_base_of<
                 std::input_iterator_tag,
-                typename std::iterator_traits<decltype(
-                    std::begin(std::declval<typename std::add_const<Container>::type>())
-                )>::iterator_category
+                typename std::iterator_traits<detail::ConstIterator<Container>>::iterator_category
             >::value
             &&
             std::is_base_of<
                 std::input_iterator_tag,
-                typename std::iterator_traits<decltype(
-                    std::end(std::declval<typename std::add_const<Container>::type>())
-                )>::iterator_category
+                typename std::iterator_traits<detail::ConstEndIterator<Container>>::iterator_category
             >::value
         >::type
     >

@@ -227,7 +227,6 @@ public:
 
     /// `getRegions` returns a vector of Region.
     static std::vector<std::unique_ptr<Region>> getRegions(Region const &region);
-    ///@}
 
     /// `toIvoaStcs` returns this region as an IVOA STC-S string. When
     /// ``frame`` is non-empty it is inserted immediately after the shape
