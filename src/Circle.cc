@@ -163,11 +163,11 @@ Circle & Circle::expandTo(Circle const & x) {
         return *this;
     }
     NormalizedAngle cc(_center, x._center);
-    if (cc + x._openingAngle + 4.0 * Angle(MAX_ASIN_ERROR) <= _openingAngle) {
+    if (cc + x._openingAngle <= _openingAngle) {
         // This circle contains x.
         return *this;
     }
-    if (cc + _openingAngle + 4.0 * Angle(MAX_ASIN_ERROR) <= x._openingAngle) {
+    if (cc + _openingAngle <= x._openingAngle) {
         // x contains this circle.
         *this = x;
         return *this;

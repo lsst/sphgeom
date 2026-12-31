@@ -132,6 +132,23 @@ class CircleTestCase(unittest.TestCase):
         a.clipTo(UnitVector3d.Z())
         self.assertTrue(a.isEmpty())
 
+    def test_expanding_near_contact(self):
+        """The union contains both circles if one touches the other from
+        the inside.
+        """
+        big = Circle(UnitVector3d.X(), Angle(0.1))
+        for overhang in (-1e-7, -5e-8, -3e-8, -1e-8, 0, 1e-8, 5e-8, 1e-7):
+            distance = 0.05 + overhang
+            center = UnitVector3d(math.cos(distance), math.sin(distance), 0)
+            small = Circle(center, Angle(0.05))
+            for union in (big.expandedTo(small), small.expandedTo(big)):
+                opening = union.getOpeningAngle().asRadians()
+                for circle, radius in ((big, 0.1), (small, 0.05)):
+                    # The cosine is not precise for small angles.
+                    chord = (union.getCenter() - circle.getCenter()).getNorm()
+                    needed = 2 * math.asin(chord / 2) + radius
+                    self.assertGreaterEqual(opening, needed - 1e-14)
+
     def test_dilation_and_erosion(self):
         a = Angle(math.pi / 2)
         c = Circle(UnitVector3d.X())
