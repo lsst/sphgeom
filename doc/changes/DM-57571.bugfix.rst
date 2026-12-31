@@ -1,0 +1,8 @@
+* The union of longitude intervals across zero is no longer the full circle if one contains the other.
+  The bounding boxes of polygons across longitude zero were often much too large.
+* ``HealpixPixelization.envelope`` and ``interior`` return the right pixels for boxes that contain all longitudes, and need little memory for large boxes.
+* ``interior`` of the HTM, Q3C and MQ3C pixelizations returns only pixels inside an ellipse, and no longer reads a deleted object.
+* ``envelope`` and ``interior`` with ``maxRanges=1`` consider all root pixels.
+* ``ConvexPolygon.isEmpty`` returns ``False``, and ``RangeSet.isValid`` returns a `bool` in Python.
+* The union of two circles that nearly touch from the inside contains both of them.
+* Fixed wrong signs of the exact orientation test, and the encoding of integers in builds without the optimized code path.
