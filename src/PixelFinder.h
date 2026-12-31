@@ -33,6 +33,7 @@
 /// \file
 /// \brief This file provides a base class for pixel finders.
 
+#include <algorithm>
 #include "lsst/sphgeom/RangeSet.h"
 #include "lsst/sphgeom/CompoundRegion.h"
 #include "ConvexPolygonImpl.h"
@@ -129,7 +130,8 @@ private:
         _ranges->insert(index << shift, (index + 1) << shift);
         while (_ranges->size() > _maxRanges) {
             // Reduce the subdivision level.
-            --_level;
+            // The root pixels must be visited at any subdivision level.
+            _level = std::max(_level - 1, 0);
             shift += 2;
             // When looking for intersecting pixels, ranges are simplified
             // by expanding them outwards, causing nearly adjacent small ranges

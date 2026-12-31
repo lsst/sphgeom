@@ -39,6 +39,7 @@
 /// a spherical region use them to avoid the cost of creating ConvexPolygon
 /// objects for each triangle/quad.
 
+#include <algorithm>
 #include "lsst/sphgeom/Box.h"
 #include "lsst/sphgeom/Box3d.h"
 #include "lsst/sphgeom/Circle.h"
