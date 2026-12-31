@@ -411,7 +411,15 @@ Relationship relate(VertexIterator const begin,
                     VertexIterator const end,
                     Ellipse const & e)
 {
-    return relate(begin, end, e.getBoundingCircle()) & (CONTAINS | DISJOINT);
+    Relationship r = relate(begin, end, e.getBoundingCircle());
+    // An ellipse with a semi-major axis below 90 degrees is convex, so it
+    // contains the polygon if it contains the vertices.
+    if ((r & WITHIN) != 0 && !e.isFull() &&
+        (e.getAlpha() >= Angle(0.5 * PI) ||
+         !std::all_of(begin, end, [&e](UnitVector3d const & v) { return e.contains(v); }))) {
+        r &= ~WITHIN;
+    }
+    return r;
 }
 
 }}} // namespace lsst::sphgeom::detail

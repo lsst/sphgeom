@@ -38,6 +38,7 @@ from lsst.sphgeom import (
     Angle,
     Circle,
     ConvexPolygon,
+    Ellipse,
     HtmPixelization,
     IntersectionRegion,
     RangeSet,
