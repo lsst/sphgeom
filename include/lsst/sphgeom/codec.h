@@ -98,16 +98,14 @@ inline void encodeU64(std::uint64_t item, std::vector<std::uint8_t> & buffer) {
     auto ptr = reinterpret_cast<std::uint8_t const *>(&item);
     buffer.insert(buffer.end(), ptr, ptr + 8);
 #else
-    union { std::uint64_t u; double d; };
-    d = item;
-    buffer.push_back(static_cast<std::uint8_t>(u));
-    buffer.push_back(static_cast<std::uint8_t>(u >> 8));
-    buffer.push_back(static_cast<std::uint8_t>(u >> 16));
-    buffer.push_back(static_cast<std::uint8_t>(u >> 24));
-    buffer.push_back(static_cast<std::uint8_t>(u >> 32));
-    buffer.push_back(static_cast<std::uint8_t>(u >> 40));
-    buffer.push_back(static_cast<std::uint8_t>(u >> 48));
-    buffer.push_back(static_cast<std::uint8_t>(u >> 56));
+    buffer.push_back(static_cast<std::uint8_t>(item));
+    buffer.push_back(static_cast<std::uint8_t>(item >> 8));
+    buffer.push_back(static_cast<std::uint8_t>(item >> 16));
+    buffer.push_back(static_cast<std::uint8_t>(item >> 24));
+    buffer.push_back(static_cast<std::uint8_t>(item >> 32));
+    buffer.push_back(static_cast<std::uint8_t>(item >> 40));
+    buffer.push_back(static_cast<std::uint8_t>(item >> 48));
+    buffer.push_back(static_cast<std::uint8_t>(item >> 56));
 #endif
 }
 
