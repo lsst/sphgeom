@@ -85,6 +85,10 @@ class HealpixPixelization(PixelizationABC):
         if maxRanges > 0:
             # If this is important, the rangeset can be consolidated.
             raise NotImplementedError("HealpixPixelization: maxRanges not implemented")
+        if isinstance(region, Box):
+            inside, edge = self._divide_box(region, self._level + self._bit_shift // 2)
+            return inside | RangeSet(np.unique(np.right_shift(edge, self._bit_shift)))
+
         pixels_highres = self._interior_pixels_from_region(self._nside_highres, region)
 
         # Dilate the high resolution pixels by one to ensure that the full
@@ -99,7 +103,11 @@ class HealpixPixelization(PixelizationABC):
         if maxRanges > 0:
             # If this is important, the rangeset can be consolidated.
             raise NotImplementedError("HealpixPixelization: maxRanges not implemented")
-        pixels = self._interior_pixels_from_region(self._nside, region)
+        inside = RangeSet()
+        if isinstance(region, Box):
+            inside, pixels = self._divide_box(region, self._level)
+        else:
+            pixels = self._interior_pixels_from_region(self._nside, region)
 
         # Check that the corners of the pixels are entirely enclosed in
         # the region
@@ -111,7 +119,74 @@ class HealpixPixelization(PixelizationABC):
         interior = np.sum(corners_int, axis=1) == 4
         pixels = pixels[interior]
 
-        return RangeSet(pixels)
+        return inside | RangeSet(pixels)
+
+    def _divide_box(self, box: Box, level: int) -> tuple[RangeSet, np.ndarray]:
+        """Find the pixels inside a box and the smaller pixels at its edge.
+
+        Only pixels that may cross the edge of the box are divided, so the
+        memory needed depends on the length of the edge and not on the area
+        of the box.
+
+        Parameters
+        ----------
+        box : `lsst.sphgeom.Box`
+            Region to find pixels for.
+        level : `int`
+            Level of the pixels at the edge. Can not be less than the level of
+            this pixelization.
+
+        Returns
+        -------
+        inside : `lsst.sphgeom.RangeSet`
+            Pixels of this pixelization that are inside the box.
+        edge : `np.ndarray`
+            Pixels at the given level, in nest ordering, that are not part of
+            ``inside`` and may intersect the box.
+        """
+        lon = box.getLon()
+        lat_min = box.getLat().getA().asRadians()
+        lat_max = box.getLat().getB().asRadians()
+        half_width = 0.5 * lon.getSize().asRadians()
+
+        inside = RangeSet()
+        pixels = np.arange(hpg.nside_to_npixel(1))
+        for order in range(level + 1):
+            if order > 0:
+                pixels = (4 * pixels[:, np.newaxis] + np.arange(4)).ravel()
+            nside = 2**order
+            pixel_lon, pixel_lat = hpg.pixel_to_angle(nside, pixels, degrees=False)
+
+            # Use a circle around each pixel, a little larger than needed to
+            # allow for rounding.
+            radius = np.radians(hpg.max_pixel_radius(nside)) * (1 + 1e-9) + 1e-12
+            intersects = (pixel_lat >= lat_min - radius) & (pixel_lat <= lat_max + radius)
+            # A box that reaches a pole has no edge there.
+            within = np.ones(len(pixels), dtype=bool)
+            if lat_min > -0.5 * np.pi:
+                within &= pixel_lat >= lat_min + radius
+            if lat_max < 0.5 * np.pi:
+                within &= pixel_lat <= lat_max - radius
+            if not lon.isFull():
+                # Half of the range of longitudes of the circle, which is
+                # everything if it contains a pole.
+                circle_width = np.full(len(pixels), np.pi)
+                no_pole = np.abs(pixel_lat) + radius < 0.5 * np.pi
+                circle_width[no_pole] = np.arcsin(np.sin(radius) / np.cos(pixel_lat[no_pole]))
+                offset = np.abs(
+                    np.remainder(pixel_lon - lon.getCenter().asRadians() + np.pi, 2 * np.pi) - np.pi
+                )
+                intersects &= offset <= half_width + circle_width
+                within &= offset <= half_width - circle_width
+
+            if order <= self._level:
+                shift = 2 * (self._level - order)
+                for begin, end in RangeSet(pixels[within]).ranges():
+                    inside.insert(begin << shift, end << shift)
+                intersects &= ~within
+            pixels = pixels[intersects]
+
+        return inside, pixels
 
     def _interior_pixels_from_region(self, nside: int, region: Region) -> np.ndarray:
         """Get interior pixels from a region.
@@ -162,16 +237,6 @@ class HealpixPixelization(PixelizationABC):
 
             if retry:
                 pixels = self._interior_pixels_from_region(nside, region.getBoundingCircle())
-        elif isinstance(region, Box):
-            pixels = hpg.query_box(
-                nside,
-                region.getLon().getA().asRadians(),
-                region.getLon().getB().asRadians(),
-                region.getLat().getA().asRadians(),
-                region.getLat().getB().asRadians(),
-                degrees=False,
-                inclusive=True,
-            )
         elif isinstance(region, Ellipse):
             # hpgeom supports query_ellipse given center, alpha, beta,
             # and orientation. However, until we figure out how to get
