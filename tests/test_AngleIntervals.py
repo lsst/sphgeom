@@ -84,6 +84,22 @@ class IntervalTests:
         self.assertEqual(a, b)
         self.assertEqual(a, self.Scalar(1))
 
+    def testExpandingAcrossZero(self):
+        """The union of a wrapping interval and one that it contains or
+        overlaps is not larger than needed.
+        """
+        if self.Interval is not NormalizedAngleInterval:
+            self.skipTest("Only normalized intervals wrap.")
+        wrapping = self.Interval.fromDegrees(350, 10)
+        for inside in (self.Interval.fromDegrees(352, 355), self.Interval.fromDegrees(2, 5)):
+            self.assertEqual(wrapping.expandedTo(inside), wrapping)
+            self.assertEqual(inside.expandedTo(wrapping), wrapping)
+        # Both ends of each interval are in the other one.
+        self.assertTrue(self.Interval.fromDegrees(5, 355).expandedTo(wrapping).isFull())
+        self.assertTrue(
+            self.Interval.fromDegrees(200, 100).expandedTo(self.Interval.fromDegrees(50, 250)).isFull()
+        )
+
     def testDilationAndErosion(self):
         a = self.Interval.fromRadians(1, 3)
         b = a.dilatedBy(self.Scalar(1)).erodedBy(self.Scalar(2))
