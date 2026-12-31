@@ -55,6 +55,11 @@ class ConvexPolygonTestCase(unittest.TestCase):
         )
         self.assertEqual(p1, p4)
 
+    def testIsEmpty(self):
+        """A polygon always has points."""
+        polygon = ConvexPolygon([UnitVector3d.Z(), UnitVector3d.X(), UnitVector3d.Y()])
+        self.assertFalse(polygon.isEmpty())
+
     def testCodec(self):
         p = ConvexPolygon([UnitVector3d.Z(), UnitVector3d.X(), UnitVector3d.Y()])
         s = p.encode()
