@@ -79,6 +79,11 @@ class RangeSetTestCase(unittest.TestCase):
         c ^= c
         self.assertTrue(c.empty())
 
+    def testIsValid(self):
+        """Test that validity is not the number of elements."""
+        self.assertIs(RangeSet([(0, 5)]).isValid(), True)
+        self.assertIs(RangeSet().isValid(), True)
+
     def testRanges(self):
         s = RangeSet()
         s.insert(0, 1)
