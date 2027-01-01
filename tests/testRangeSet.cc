@@ -133,6 +133,20 @@ TEST_CASE(Insert) {
     CHECK(s.isValid() && s == RangeSet({{2, 3}, {4, 5}, {6, 7}, {8, 9}}));
 }
 
+TEST_CASE(InsertMany) {
+    // This takes seconds if each insertion copies the ranges that are there.
+    std::uint64_t const n = 100000;
+    RangeSet s;
+    for (std::uint64_t i = 1; i <= n; ++i) {
+        s.insert(3 * i, 3 * i + 1);
+    }
+    CHECK(s.isValid() && s.size() == n && s.cardinality() == n);
+    CHECK(s.contains(3 * n) && !s.contains(3 * n + 1));
+    // Fill the gaps.
+    s.insert(3, 3 * n + 1);
+    CHECK(s.isValid() && s == RangeSet(3, 3 * n + 1));
+}
+
 TEST_CASE(Erase) {
     RangeSet s{{0, 0}};
     CHECK(s.isValid() && s.full());
