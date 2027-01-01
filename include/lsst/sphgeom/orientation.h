@@ -50,6 +50,16 @@ int orientationExact(Vector3d const & a,
                      Vector3d const & b,
                      Vector3d const & c);
 
+namespace detail {
+
+/// `orientationNearZero` is the part of `orientation` for a determinant that
+/// is not larger than its error.
+int orientationNearZero(UnitVector3d const & a,
+                        UnitVector3d const & b,
+                        UnitVector3d const & c);
+
+} // namespace detail
+
 /// `orientation` computes and returns the orientations of 3 unit vectors
 /// a, b and c. The return value is +1 if the vectors are in counter-clockwise
 /// orientation, 0 if they are coplanar, colinear or identical, and -1 if
@@ -62,9 +72,26 @@ int orientationExact(Vector3d const & a,
 /// The implementation proceeds by first computing a double precision
 /// approximation, and then falling back to arbitrary precision arithmetic
 /// when necessary. Consequently, the result is exact.
-int orientation(UnitVector3d const & a,
-                UnitVector3d const & b,
-                UnitVector3d const & c);
+inline int orientation(UnitVector3d const & a,
+                       UnitVector3d const & b,
+                       UnitVector3d const & c)
+{
+    // Because all 3 unit vectors are normalized, the maximum absolute value of
+    // any vector component, cross product component or dot product term in
+    // the calculation is very close to 1. This constant is an upper bound on
+    // the absolute error in the determinant calculation; its derivation is
+    // in orientation.cc.
+    constexpr double maxAbsoluteError = 1.7e-15;
+    double determinant = a.x() * (b.y() * c.z() - b.z() * c.y()) +
+                         a.y() * (b.z() * c.x() - b.x() * c.z()) +
+                         a.z() * (b.x() * c.y() - b.y() * c.x());
+    if (determinant > maxAbsoluteError) {
+        return 1;
+    } else if (determinant < -maxAbsoluteError) {
+        return -1;
+    }
+    return detail::orientationNearZero(a, b, c);
+}
 
 /// `orientationX(b, c)` is equivalent to `orientation(UnitVector3d::X(), b, c)`.
 int orientationX(UnitVector3d const & b, UnitVector3d const & c);
