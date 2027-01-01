@@ -1,0 +1,3 @@
+* Building a ``RangeSet`` with many ranges takes a time that is proportional to their number, and no longer to its square.
+* The envelopes of polygons in the HTM, Q3C and MQ3C pixelizations are found 1.2 to 1.3 times as fast.
+* ``to_ivoa_stcs`` uses ``std::to_chars`` in builds with conda-forge on macOS, which is about 20 times as fast as the substitute for it.

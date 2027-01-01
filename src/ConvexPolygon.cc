@@ -306,7 +306,7 @@ bool ConvexPolygon::operator==(ConvexPolygon const & p) const {
 
 bool ConvexPolygon::isEmpty() const {
     // Polygons should not be empty by construction.
-    return true;
+    return false;
 }
 
 UnitVector3d ConvexPolygon::getCentroid() const {

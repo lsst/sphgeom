@@ -115,7 +115,11 @@ void RangeSet::insert(std::uint64_t first, std::uint64_t last) {
         // Ensure that there is enough space for 2 new values in _ranges.
         // Afterwards, none of the possible modifications of _ranges will throw,
         // so the strong exception safety guarantee is provided.
-        _ranges.reserve(_ranges.size() + 2);
+        // The space at least doubles, so that the time for many inserts is
+        // proportional to their number.
+        if (_ranges.capacity() < _ranges.size() + 2) {
+            _ranges.reserve(std::max(_ranges.size() + 2, 2 * _ranges.capacity()));
+        }
         if (first <= last - 1) {
             _insert(first, last);
         } else {

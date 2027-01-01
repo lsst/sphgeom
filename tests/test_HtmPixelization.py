@@ -38,6 +38,7 @@ from lsst.sphgeom import (
     Angle,
     Circle,
     ConvexPolygon,
+    Ellipse,
     HtmPixelization,
     IntersectionRegion,
     RangeSet,
@@ -68,6 +69,25 @@ class HtmPixelizationTestCase(unittest.TestCase):
     def test_pixel(self):
         h = HtmPixelization(1)
         self.assertIsInstance(h.pixel(10), ConvexPolygon)
+
+    def test_ellipse_interior(self):
+        """Interior pixels are in the ellipse, not only in its circle."""
+        h = HtmPixelization(7)
+        ellipse = Ellipse(UnitVector3d(1, 1, 1), Angle(0.3), Angle(0.05), Angle(0.5))
+        interior = h.interior(ellipse)
+        self.assertGreater(interior.cardinality(), 0)
+        for begin, end in interior.ranges():
+            for index in range(begin, end):
+                for vertex in h.pixel(index).getVertices():
+                    self.assertTrue(ellipse.contains(vertex))
+
+    def test_one_range(self):
+        """Limiting the number of ranges does not remove pixels."""
+        h = HtmPixelization(7)
+        for center in (UnitVector3d.X(), UnitVector3d.Z(), UnitVector3d(1, 1, 1)):
+            for radius in (0.01, 0.1, 1.0):
+                region = Circle(center, Angle(radius))
+                self.assertTrue(h.envelope(region, 1).contains(h.envelope(region)))
 
     def test_level(self):
         for index in (0, 16 * 4**HtmPixelization.MAX_LEVEL):

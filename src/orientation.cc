@@ -139,9 +139,9 @@ int orientationExact(Vector3d const & a,
     return accumulator.getSign();
 }
 
-int orientation(UnitVector3d const & a,
-                UnitVector3d const & b,
-                UnitVector3d const & c)
+int detail::orientationNearZero(UnitVector3d const & a,
+                                UnitVector3d const & b,
+                                UnitVector3d const & c)
 {
     // This constant is a little more than 5ε, where ε = 2^-53. When multiplied
     // by the permanent of |M|, it gives an error bound on the determinant of

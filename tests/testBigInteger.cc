@@ -220,3 +220,28 @@ TEST_CASE(Multiply3) {
     CHECK(b1.getDigits()[0] == 0);
     CHECK(b1.getDigits()[1] == 1);
 }
+
+TEST_CASE(SubtractIntoOtherBuffer) {
+    // The leading digit vanishes, and the result is not stored in the minuend.
+    uint32_t buffer1[8], buffer2[8];
+    BigInteger b1(buffer1, sizeof(buffer1) / sizeof(uint32_t));
+    BigInteger b2(buffer2, sizeof(buffer2) / sizeof(uint32_t));
+    b1.setTo(static_cast<uint64_t>(5));
+    b2.setTo((static_cast<uint64_t>(1) << 32) + 1);
+    b1.subtract(b2); // b1 = 4 - 2^32
+    CHECK(b1.getSign() == -1);
+    CHECK(b1.getSize() == 1);
+    CHECK(b1.getDigits()[0] == 0xfffffffc);
+}
+
+TEST_CASE(MultiplyPow2ClearsLowDigits) {
+    uint32_t buffer[8];
+    for (uint32_t & digit : buffer) { digit = 0xdeadbeef; }
+    BigInteger b(buffer, sizeof(buffer) / sizeof(uint32_t));
+    b.setTo(static_cast<uint64_t>(3));
+    b.multiplyPow2(65);
+    CHECK(b.getSize() == 3);
+    CHECK(b.getDigits()[0] == 0);
+    CHECK(b.getDigits()[1] == 0);
+    CHECK(b.getDigits()[2] == 6);
+}

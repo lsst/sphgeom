@@ -36,7 +36,17 @@ try:
 except ImportError:
     yaml = None
 
-from lsst.sphgeom import Angle, Box, Circle, ConvexPolygon, Ellipse, HealpixPixelization, LonLat, UnitVector3d
+from lsst.sphgeom import (
+    Angle,
+    Box,
+    Circle,
+    ConvexPolygon,
+    Ellipse,
+    HealpixPixelization,
+    LonLat,
+    RangeSet,
+    UnitVector3d,
+)
 
 
 class HealpixPixelizationTestCase(unittest.TestCase):
@@ -157,7 +167,15 @@ class HealpixPixelizationTestCase(unittest.TestCase):
             point2=LonLat.fromDegrees(ra + 0.1, dec + 0.1),
         )
 
-        self._check_envelope(h, box, [0, 1, 5])
+        # Pixel 1 is 2 degrees away from this box.
+        self._check_envelope(h, box, [0, 5])
+
+        # Regions other than boxes are dilated by the neighbors.
+        circle = Circle(
+            center=UnitVector3d(LonLat.fromDegrees(ra, dec)),
+            angle=Angle.fromDegrees(0.1),
+        )
+        self._check_envelope(h, circle, [0, 1, 5])
 
     def test_envelope_small(self):
         """Test envelope, DM-54274."""
@@ -197,6 +215,38 @@ class HealpixPixelizationTestCase(unittest.TestCase):
             orientation=Angle.fromDegrees(45.0),
         )
         self._check_envelope(h, circle, [282, 304])
+
+    def test_box_all_longitudes(self):
+        """Test boxes that contain all longitudes."""
+        h = HealpixPixelization(9)
+        self.assertEqual(h.envelope(Box.full()), h.universe())
+        self.assertEqual(h.interior(Box.full()), h.universe())
+
+        h = HealpixPixelization(4)
+        pixels = np.arange(hpg.nside_to_npixel(h.nside))
+        _, corners_dec = hpg.boundaries(h.nside, pixels, step=1)
+        for south, north in ((-2, 2), (-90, -80), (30, 90)):
+            box = Box.fromDegrees(0, south, 360, north)
+            inside = (corners_dec.min(axis=1) >= south) & (corners_dec.max(axis=1) <= north)
+            self._check_interior(h, box, list(pixels[inside]))
+            # The corners are the most northern and southern points.
+            envelope = h.envelope(box)
+            touching = (corners_dec.max(axis=1) >= south) & (corners_dec.min(axis=1) <= north)
+            self.assertTrue(envelope.contains(RangeSet(pixels[touching])))
+            self.assertLess(envelope.cardinality(), 1.25 * touching.sum())
+
+    def test_envelope_random_boxes(self):
+        """Test that the envelope of a box has the pixels of all its points."""
+        rng = np.random.default_rng(3)
+        for _ in range(50):
+            h = HealpixPixelization(int(rng.integers(0, 6)))
+            south, north = np.sort(np.degrees(np.arcsin(rng.uniform(-1, 1, 2))))
+            west, width = rng.uniform(0, 360), rng.uniform(0.01, 359)
+            box = Box.fromDegrees(west, south, (west + width) % 360, north)
+            sin_dec = rng.uniform(np.sin(np.radians(south)), np.sin(np.radians(north)), 1000)
+            ra = (west + width * rng.uniform(0, 1, 1000)) % 360
+            points = np.unique(hpg.angle_to_pixel(h.nside, ra, np.degrees(np.arcsin(sin_dec))))
+            self.assertTrue(h.envelope(box).contains(RangeSet(points)))
 
     def _check_envelope(self, pixelization, region, check_pixels):
         """Check the envelope from a region.
