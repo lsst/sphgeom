@@ -1,0 +1,14 @@
+name: zizmor
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  zizmor:
+    uses: lsst/rubin_workflows/.github/workflows/zizmor.yaml@main
