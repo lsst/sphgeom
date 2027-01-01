@@ -51,7 +51,11 @@
 /// for the PyPI wheel builds is much older than 13.3.  130300 is the value
 /// `__MAC_OS_X_VERSION_MIN_REQUIRED` takes for macOS 13.3; it is spelled out
 /// because the `__MAC_13_3` constant is missing from older SDKs.
-#if defined(__MAC_OS_X_VERSION_MIN_REQUIRED) && __MAC_OS_X_VERSION_MIN_REQUIRED < 130300
+///
+/// Builds with conda-forge define `_LIBCPP_DISABLE_AVAILABILITY`, because they
+/// bring their own libc++, which has the overloads on every version of macOS.
+#if defined(__MAC_OS_X_VERSION_MIN_REQUIRED) && __MAC_OS_X_VERSION_MIN_REQUIRED < 130300 \
+        && !defined(_LIBCPP_DISABLE_AVAILABILITY)
 #define SPHGEOM_HAVE_FP_TO_CHARS 0
 #else
 #define SPHGEOM_HAVE_FP_TO_CHARS 1
